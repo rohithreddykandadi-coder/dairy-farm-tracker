@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dairy Farm - Daily Milk Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4e8;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        /* Customer Setup */
+        .setup-section {
+            background: #f9fbf7;
+            border: 2px solid #dcedc8;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .setup-section h3 {
+            color: #2e7d32;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .btn {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-green {
+            background: #4caf50;
+            color: white;
+        }
+        .btn-green:hover {
+            background: #388e3c;
+        }
+
+        .btn-orange {
+            background: #ff9800;
+            color: white;
+        }
+        .btn-orange:hover {
+            background: #f57c00;
+        }
+
+        .btn-red {
+            background: #f44336;
+            color: white;
+        }
+        .btn-red:hover {
+            background: #d32f2f;
+        }
+
+        .btn-blue {
+            background: #2196f3;
+            color: white;
+        }
+        .btn-blue:hover {
+            background: #1976d2;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-xs {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            border-radius: 5px;
+        }
+
+        /* Customer Selector */
+        .customer-selector {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .customer-selector label {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .customer-selector select {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+            font-size: 1rem;
+            min-width: 220px;
+        }
+
+        /* Month Navigation */
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .month-nav h2 {
+            color: #2e7d32;
+            font-size: 1.4rem;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        /* Daily Grid */
+        .daily-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .day-card {
+            background: #fff;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            transition: 0.2s;
+            cursor: pointer;
+            position: relative;
+            min-height: 95px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .day-card:hover {
+            border-color: #a5d6a7;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .day-card.taken {
+            background: #e8f5e9;
+            border-color: #66bb6a;
+        }
+
+        .day-card.missed {
+            background: #ffebee;
+            border-color: #ef9a9a;
+        }
+
+        .day-card .day-num {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #555;
+        }
+
+        .day-card .day-name {
+            font-size: 0.7rem;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        .day-card .liters {
+            font-weight: 700;
+            color: #2e7d32;
+            font-size: 1rem;
+            margin-top: 2px;
+        }
+
+        .day-card .status-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 3px;
+        }
+
+        .day-card.taken .status-label {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .day-card.missed .status-label {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .day-card .edit-icon {
+            position: absolute;
+            top: 5px;
+            right: 7px;
+            font-size: 0.7rem;
+            opacity: 0.5;
+            cursor: pointer;
+        }
+
+        .day-card .edit-icon:hover {
+            opacity: 1;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, #fffde7, #fff9c4);
+            border: 2px solid #ffe082;
+            border-radius: 14px;
+            padding: 20px 25px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1b5e20;
+        }
+
+        .summary-item .label {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            color: #2e7d32;
+        }
+
+        .modal .btn {
+            margin: 5px;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .customer-list {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .customer-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e8f5e9;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        .customer-tag button {
+            background: none;
+            border: none;
+            color: #c62828;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .daily-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 4px;
+            }
+            .day-card {
+                padding: 6px 2px;
+                min-height: 70px;
+            }
+            .day-card .day-num {
+                font-size: 1rem;
+            }
+            .day-card .liters {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐄 Dairy Farm - Daily Milk Tracker</h1>
+            <p>Track each customer's daily milk — taken, missed, or quantity</p>
+        </div>
+
+        <div class="content">
+            <!-- Add Customer -->
+            <div class="setup-section">
+                <h3>➕ Add New Customer</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Customer Name *</label>
+                        <input type="text" id="newCustomerName" placeholder="e.g., Ramesh Kumar">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" id="newCustomerMobile" placeholder="e.g., 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Default Liters/Day</label>
+                        <input type="number" id="newCustomerDefaultLiters" placeholder="e.g., 2" step="0.1" min="0.1" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label>Price per Liter (₹)</label>
+                        <input type="number" id="newCustomerPrice" placeholder="e.g., 54" step="0.5" min="1" value="54">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: end;">
+                        <button class="btn btn-green" onclick="addCustomer()">➕ Add Customer</button>
+                    </div>
+                </div>
+                <div class="customer-list" id="customerTagList"></div>
+            </div>
+
+            <!-- Select Customer & Month -->
+            <div class="customer-selector">
+                <label>👤 Select Customer:</label>
+                <select id="customerSelect" onchange="loadCustomerData()">
+                    <option value="">-- Choose a customer --</option>
+                </select>
+                <button class="btn btn-red btn-sm" onclick="deleteCustomer()" id="deleteCustomerBtn" disabled>🗑️ Delete Customer</button>
+            </div>
+
+            <!-- Month Navigation -->
+            <div class="month-nav">
+                <button class="btn btn-blue btn-sm" onclick="changeMonth(-1)">◀ Prev</button>
+                <h2 id="monthDisplay">April 2026</h2>
+                <button class="btn btn-blue btn-sm" onclick="changeMonth(1)">Next ▶</button>
+                <button class="btn btn-orange btn-sm" onclick="goToToday()">📅 Today</button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-green btn-sm" onclick="markAllTaken()">✅ Mark All Taken</button>
+                <button class="btn btn-orange btn-sm" onclick="markRemainingTaken()">📝 Mark Remaining as Taken</button>
+                <span style="font-size:0.8rem; color:#888; align-self:center;">Default: <strong id="defaultLitersDisplay">2 L</strong></span>
+            </div>
+
+            <!-- Daily Grid -->
+            <div class="daily-grid" id="dailyGrid"></div>
+
+            <!-- Summary -->
+            <div class="summary-box" id="summaryBox">
+                <div class="summary-item">
+                    <div class="value" id="sumTakenDays">0</div>
+                    <div class="label">Days Taken</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value" id="sumMissedDays">0</div>
+                    <div class="label">Days Missed</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value" id="sumTotalMilk">0 L</div>
+                    <div class="label">Total Milk</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value" id="sumTotalAmount">₹0</div>
+                    <div class="label">Total Amount</div>
+                </div>
+            </div>
+
+            <!-- All Customers Summary -->
+            <hr>
+            <h3 style="color: #2e7d32; margin-bottom: 12px;">📊 All Customers - This Month Summary</h3>
+            <div style="overflow-x: auto;">
+                <table style="width:100%; border-collapse:collapse; background:white; border-radius:10px; overflow:hidden;" id="allSummaryTable">
+                    <thead>
+                        <tr style="background:#2e7d32; color:white;">
+                            <th style="padding:10px;">Customer</th>
+                            <th style="padding:10px;">Days Taken</th>
+                            <th style="padding:10px;">Days Missed</th>
+                            <th style="padding:10px;">Total Milk</th>
+                            <th style="padding:10px;">Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allSummaryBody">
+                        <tr><td colspan="5" style="text-align:center;padding:20px;color:#999;">No customers added yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Day Modal -->
+    <div class="modal-overlay" id="editModal" style="display:none;">
+        <div class="modal">
+            <h3>📝 Edit Day Entry</h3>
+            <p id="editDayInfo" style="margin-bottom:12px; font-weight:600;"></p>
+            <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px;">
+                <button class="btn btn-green" id="btnTaken" onclick="setDayStatus('taken')">✅ Taken</button>
+                <button class="btn btn-red" id="btnMissed" onclick="setDayStatus('missed')">❌ Missed</button>
+            </div>
+            <div id="litersInputGroup">
+                <label>Liters Taken:</label>
+                <input type="number" id="editLiters" step="0.1" min="0.1" value="2">
+            </div>
+            <br>
+            <button class="btn btn-blue" onclick="saveDayEdit()">💾 Save</button>
+            <button class="btn" style="background:#999;color:white;" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // ============ DATA STORAGE ============
+        let customers = JSON.parse(localStorage.getItem('dairyCustomers') || '[]');
+        let dailyData = JSON.parse(localStorage.getItem('dairyDailyData') || '{}');
+        let currentCustomerId = null;
+        let currentYear, currentMonth;
+        let editingDay = null;
+
+        // Initialize to today
+        const today = new Date();
+        currentYear = today.getFullYear();
+        currentMonth = today.getMonth() + 1; // 1-12
+
+        function saveAllData() {
+            localStorage.setItem('dairyCustomers', JSON.stringify(customers));
+            localStorage.setItem('dairyDailyData', JSON.stringify(dailyData));
+        }
+
+        function getDataKey(customerId, year, month) {
+            return `${customerId}_${year}_${String(month).padStart(2, '0')}`;
+        }
+
+        function getDaysInMonth(year, month) {
+            return new Date(year, month, 0).getDate();
+        }
+
+        function getMonthData(customerId, year, month) {
+            const key = getDataKey(customerId, year, month);
+            if (!dailyData[key]) {
+                dailyData[key] = {};
+            }
+            return dailyData[key];
+        }
+
+        // ============ CUSTOMER MANAGEMENT ============
+        function addCustomer() {
+            const name = document.getElementById('newCustomerName').value.trim();
+            const mobile = document.getElementById('newCustomerMobile').value.trim();
+            const defaultLiters = parseFloat(document.getElementById('newCustomerDefaultLiters').value) || 2;
+            const price = parseFloat(document.getElementById('newCustomerPrice').value) || 54;
+
+            if (!name) { alert('Please enter customer name!'); return; }
+
+            const customer = {
+                id: Date.now().toString(),
+                name,
+                mobile,
+                defaultLiters,
+                pricePerLiter: price,
+                createdAt: new Date().toISOString()
+            };
+
+            customers.push(customer);
+            saveAllData();
+            document.getElementById('newCustomerName').value = '';
+            document.getElementById('newCustomerMobile').value = '';
+            refreshCustomerSelect();
+            renderCustomerTags();
+            updateAllSummary();
+        }
+
+        function deleteCustomer() {
+            if (!currentCustomerId) return;
+            const customer = customers.find(c => c.id === currentCustomerId);
+            if (!customer) return;
+            if (!confirm(`Delete customer "${customer.name}" and all their data?`)) return;
+
+            // Remove all daily data for this customer
+            Object.keys(dailyData).forEach(key => {
+                if (key.startsWith(currentCustomerId + '_')) {
+                    delete dailyData[key];
+                }
+            });
+
+            customers = customers.filter(c => c.id !== currentCustomerId);
+            currentCustomerId = null;
+            saveAllData();
+            refreshCustomerSelect();
+            renderCustomerTags();
+            document.getElementById('dailyGrid').innerHTML = '<p style="text-align:center;color:#999;padding:30px;">Select a customer to view daily data</p>';
+            updateSummaryDisplay();
+            updateAllSummary();
+            document.getElementById('deleteCustomerBtn').disabled = true;
+        }
+
+        function refreshCustomerSelect() {
+            const select = document.getElementById('customerSelect');
+            select.innerHTML = '<option value="">-- Choose a customer --</option>';
+            customers.forEach(c => {
+                select.innerHTML += `<option value="${c.id}">${c.name} (₹${c.pricePerLiter}/L)</option>`;
+            });
+            if (currentCustomerId && customers.find(c => c.id === currentCustomerId)) {
+                select.value = currentCustomerId;
+            }
+        }
+
+        function renderCustomerTags() {
+            const container = document.getElementById('customerTagList');
+            if (customers.length === 0) {
+                container.innerHTML = '<span style="color:#999;font-size:0.85rem;">No customers yet</span>';
+                return;
+            }
+            container.innerHTML = customers.map(c => `
+                <span class="customer-tag">
+                    ${c.name} 
+                    <button onclick="deleteCustomerById('${c.id}')" title="Delete">×</button>
+                </span>
+            `).join('');
+        }
+
+        function deleteCustomerById(id) {
+            if (!confirm('Delete this customer?')) return;
+            Object.keys(dailyData).forEach(key => {
+                if (key.startsWith(id + '_')) delete dailyData[key];
+            });
+            customers = customers.filter(c => c.id !== id);
+            if (currentCustomerId === id) currentCustomerId = null;
+            saveAllData();
+            refreshCustomerSelect();
+            renderCustomerTags();
+            document.getElementById('dailyGrid').innerHTML = '<p style="text-align:center;color:#999;padding:30px;">Select a customer to view daily data</p>';
+            updateSummaryDisplay();
+            updateAllSummary();
+            document.getElementById('deleteCustomerBtn').disabled = true;
+        }
+
+        // ============ DAILY GRID ============
+        function loadCustomerData() {
+            const select = document.getElementById('customerSelect');
+            currentCustomerId = select.value;
+            document.getElementById('deleteCustomerBtn').disabled = !currentCustomerId;
+
+            if (!currentCustomerId) {
+                document.getElementById('dailyGrid').innerHTML = '<p style="text-align:center;color:#999;padding:30px;">Select a customer to view daily data</p>';
+                updateSummaryDisplay();
+                return;
+            }
+
+            const customer = customers.find(c => c.id === currentCustomerId);
+            if (customer) {
+                document.getElementById('defaultLitersDisplay').textContent = customer.defaultLiters + ' L';
+            }
+            renderDailyGrid();
+            updateSummaryDisplay();
+        }
+
+        function renderDailyGrid() {
+            if (!currentCustomerId) return;
+
+            const customer = customers.find(c => c.id === currentCustomerId);
+            if (!customer) return;
+
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const monthData = getMonthData(currentCustomerId, currentYear, currentMonth);
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+            document.getElementById('monthDisplay').textContent = 
+                `${monthNames[currentMonth-1]} ${currentYear}`;
+
+            let gridHtml = '';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayKey = day.toString();
+                const entry = monthData[dayKey];
+                let cardClass = '';
+                let statusLabel = '';
+                let litersDisplay = '';
+
+                if (entry && entry.status === 'taken') {
+                    cardClass = 'taken';
+                    statusLabel = 'Taken';
+                    litersDisplay = (entry.liters || customer.defaultLiters) + ' L';
+                } else if (entry && entry.status === 'missed') {
+                    cardClass = 'missed';
+                    statusLabel = 'Missed';
+                    litersDisplay = '—';
+                } else {
+                    statusLabel = '...';
+                    litersDisplay = '';
+                }
+
+                const date = new Date(currentYear, currentMonth - 1, day);
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const dayName = dayNames[date.getDay()];
+
+                gridHtml += `
+                    <div class="day-card ${cardClass}" onclick="openEditModal(${day})" title="Click to edit">
+                        <span class="edit-icon">✎</span>
+                        <span class="day-num">${day}</span>
+                        <span class="day-name">${dayName}</span>
+                        ${litersDisplay ? `<span class="liters">${litersDisplay}</span>` : ''}
+                        <span class="status-label">${statusLabel}</span>
+                    </div>`;
+            }
+
+            document.getElementById('dailyGrid').innerHTML = gridHtml;
+        }
+
+        function updateSummaryDisplay() {
+            if (!currentCustomerId) {
+                document.getElementById('sumTakenDays').textContent = '0';
+                document.getElementById('sumMissedDays').textContent = '0';
+                document.getElementById('sumTotalMilk').textContent = '0 L';
+                document.getElementById('sumTotalAmount').textContent = '₹0';
+                return;
+            }
+
+            const customer = customers.find(c => c.id === currentCustomerId);
+            if (!customer) return;
+
+            const monthData = getMonthData(currentCustomerId, currentYear, currentMonth);
+            let takenDays = 0;
+            let missedDays = 0;
+            let totalMilk = 0;
+
+            Object.values(monthData).forEach(entry => {
+                if (entry.status === 'taken') {
+                    takenDays++;
+                    totalMilk += (entry.liters || customer.defaultLiters);
+                } else if (entry.status === 'missed') {
+                    missedDays++;
+                }
+            });
+
+            const totalAmount = totalMilk * customer.pricePerLiter;
+
+            document.getElementById('sumTakenDays').textContent = takenDays;
+            document.getElementById('sumMissedDays').textContent = missedDays;
+            document.getElementById('sumTotalMilk').textContent = totalMilk.toFixed(1) + ' L';
+            document.getElementById('sumTotalAmount').textContent = '₹' + totalAmount.toFixed(2);
+        }
+
+        // ============ MONTH NAVIGATION ============
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 12) {
+                currentMonth = 1;
+                currentYear++;
+            } else if (currentMonth < 1) {
+                currentMonth = 12;
+                currentYear--;
+            }
+            if (currentCustomerId) {
+                renderDailyGrid();
+                updateSummaryDisplay();
+            }
+            updateAllSummary();
+        }
+
+        function goToToday() {
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth() + 1;
+            if (currentCustomerId) {
+                renderDailyGrid();
+                updateSummaryDisplay();
+            }
+            updateAllSummary();
+        }
+
+        // ============ EDIT MODAL ============
+        function openEditModal(day) {
+            if (!currentCustomerId) return;
+            editingDay = day;
+            const customer = customers.find(c => c.id === currentCustomerId);
+            const monthData = getMonthData(currentCustomerId, currentYear, currentMonth);
+            const entry = monthData[day.toString()];
+
+            document.getElementById('editDayInfo').textContent = `Day ${day} - ${customer.name}`;
+            document.getElementById('editLiters').value = (entry && entry.liters) ? entry.liters : customer.defaultLiters;
+
+            // Highlight current status
+            document.getElementById('btnTaken').style.opacity = '1';
+            document.getElementById('btnMissed').style.opacity = '1';
+            if (entry && entry.status === 'taken') {
+                document.getElementById('btnTaken').style.opacity = '0.5';
+                document.getElementById('litersInputGroup').style.display = 'block';
+            } else if (entry && entry.status === 'missed') {
+                document.getElementById('btnMissed').style.opacity = '0.5';
+                document.getElementById('litersInputGroup').style.display = 'none';
+            } else {
+                document.getElementById('litersInputGroup').style.display = 'block';
+            }
+
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function setDayStatus(status) {
+            if (status === 'taken') {
+                document.getElementById('litersInputGroup').style.display = 'block';
+                document.getElementById('btnTaken').style.opacity = '0.5';
+                document.getElementById('btnMissed').style.opacity = '1';
+            } else {
+                document.getElementById('litersInputGroup').style.display = 'none';
+                document.getElementById('btnMissed').style.opacity = '0.5';
+                document.getElementById('btnTaken').style.opacity = '1';
+            }
+        }
+
+        function saveDayEdit() {
+            if (!currentCustomerId || !editingDay) return;
+            const customer = customers.find(c => c.id === currentCustomerId);
+            const monthData = getMonthData(currentCustomerId, currentYear, currentMonth);
+
+            // Determine status based on which button appears "selected" (opacity 0.5)
+            const takenBtnOpacity = document.getElementById('btnTaken').style.opacity;
+            const missedBtnOpacity = document.getElementById('btnMissed').style.opacity;
+
+            let status;
+            if (takenBtnOpacity === '0.5') {
+                status = 'taken';
+            } else if (missedBtnOpacity === '0.5') {
+                status = 'missed';
+            } else {
+                status = 'taken'; // default
+            }
+
+            if (status === 'taken') {
+                const liters = parseFloat(document.getElementById('editLiters').value) || customer.defaultLiters;
+                monthData[editingDay.toString()] = { status: 'taken', liters };
+            } else {
+                monthData[editingDay.toString()] = { status: 'missed' };
+            }
+
+            saveAllData();
+            closeModal();
+            renderDailyGrid();
+            updateSummaryDisplay();
+            updateAllSummary();
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+            editingDay = null;
+        }
+
+        // ============ QUICK ACTIONS ============
+        function markAllTaken() {
+            if (!currentCustomerId) { alert('Select a customer first!'); return; }
+            const customer = customers.find(c => c.id === currentCustomerId);
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const monthData = getMonthData(currentCustomerId, currentYear, currentMonth);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                monthData[day.toString()] = { status: 'taken', liters: customer.defaultLiters };
+            }
+            saveAllData();
+            renderDailyGrid();
+            updateSummaryDisplay();
+            updateAllSummary();
+        }
+
+        function markRemainingTaken() {
+            if (!currentCustomerId) { alert('Select a customer first!'); return; }
+            const customer = customers.find(c => c.id === currentCustomerId);
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const monthData = getMonthData(currentCustomerId, currentYear, currentMonth);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                if (!monthData[day.toString()]) {
+                    monthData[day.toString()] = { status: 'taken', liters: customer.defaultLiters };
+                }
+            }
+            saveAllData();
+            renderDailyGrid();
+            updateSummaryDisplay();
+            updateAllSummary();
+        }
+
+        // ============ ALL CUSTOMERS SUMMARY ============
+        function updateAllSummary() {
+            const tbody = document.getElementById('allSummaryBody');
+            if (customers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#999;">No customers added yet</td></tr>';
+                return;
+            }
+
+            let html = '';
+            let grandTotalMilk = 0;
+            let grandTotalAmount = 0;
+
+            customers.forEach(customer => {
+                const monthData = getMonthData(customer.id, currentYear, currentMonth);
+                let takenDays = 0;
+                let missedDays = 0;
+                let totalMilk = 0;
+
+                Object.values(monthData).forEach(entry => {
+                    if (entry.status === 'taken') {
+                        takenDays++;
+                        totalMilk += (entry.liters || customer.defaultLiters);
+                    } else if (entry.status === 'missed') {
+                        missedDays++;
+                    }
+                });
+
+                const totalAmount = totalMilk * customer.pricePerLiter;
+                grandTotalMilk += totalMilk;
+                grandTotalAmount += totalAmount;
+
+                html += `
+                    <tr>
+                        <td><strong>${customer.name}</strong></td>
+                        <td>${takenDays}</td>
+                        <td>${missedDays}</td>
+                        <td>${totalMilk.toFixed(1)} L</td>
+                        <td style="color:#2e7d32;font-weight:600;">₹${totalAmount.toFixed(2)}</td>
+                    </tr>`;
+            });
+
+            html += `
+                <tr style="background:#fff9c4;font-weight:700;">
+                    <td>TOTAL</td>
+                    <td colspan="2"></td>
+                    <td>${grandTotalMilk.toFixed(1)} L</td>
+                    <td style="color:#1b5e20;">₹${grandTotalAmount.toFixed(2)}</td>
+                </tr>`;
+
+            tbody.innerHTML = html;
+        }
+
+        // Close modal on overlay click
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ============ INITIALIZE ============
+        refreshCustomerSelect();
+        renderCustomerTags();
+        updateAllSummary();
+        document.getElementById('deleteCustomerBtn').disabled = true;
+    </script>
+</body>
+</html>
